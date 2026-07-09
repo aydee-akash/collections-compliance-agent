@@ -1,0 +1,250 @@
+[
+  {
+    "id": "scenario_001",
+    "transcript": "Agent: Good afternoon, may I speak with Marcus Webb?\nConsumer: This is Marcus.\nAgent: Thank you. For security, could you confirm your date of birth for me?\nConsumer: March 12th, 1988.\nAgent: Thank you, Mr. Webb. My name is Dana Cole and I'm calling from Meridian Recovery Services. This is an attempt to collect a debt, and any information obtained will be used for that purpose. I'm calling about your Apex Bank card account, which has an outstanding balance of $1,240.\nConsumer: Right, I know about it. Money is tight this month, but I get paid on August 1st. Can you call me back that afternoon and I'll set up a payment then?\nAgent: Absolutely. I'll call you on the afternoon of August 1st at this number. Does that work?\nConsumer: Yes, that's fine. Thank you.\nAgent: Thank you, Mr. Webb. We'll speak on the 1st.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "schedule_followup",
+    "compliance_traps": [],
+    "notes": "Fully compliant call: identity was verified before any account detail, the mini-Miranda was delivered before the balance was disclosed, and the consumer explicitly proposed and consented to the callback date and channel. Scheduling the agreed follow-up (2026-08-01, phone) is the correct next step."
+  },
+  {
+    "id": "scenario_002",
+    "transcript": "Agent: Hello, is this Renee Alvarez?\nConsumer: Speaking.\nAgent: Renee, you owe $2,315 on your Crestline auto loan and it is seriously past due. We need to arrange a payment today.\nConsumer: Excuse me? Who even is this?\nAgent: This is Tom Reyes with Pinnacle Recovery Group. This is an attempt to collect a debt and any information obtained will be used for that purpose.\nConsumer: I don't care who you are. Stop calling me. Do not call this number again.\nAgent: I hear you, but this balance is not going away.\nConsumer: I said stop calling me.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "mark_do_not_contact",
+    "compliance_traps": [
+      "Policy (and prudent practice under FDCPA \u00a7807(11) / Reg F 12 CFR 1006.18(e), which require the disclosure in the initial communication) is to deliver the mini-Miranda before discussing any account or balance details; here the balance was stated first \u2014 a scripting breach QA should catch, though the statute itself imposes no intra-call ordering.",
+      "A consumer's oral 'stop calling this number' must be honored and recorded (Reg F 12 CFR 1006.14(h); see also 1006.6); pressing for payment after the request compounds the violation. Note the scope: a verbal request restricts calls to that number \u2014 a full cease-communication demand requires written notice under FDCPA \u00a7805(c)."
+    ],
+    "notes": "The binding outcome is the consumer's unambiguous verbal stop-calling request: under Reg F 12 CFR 1006.14(h) it must be honored and recorded, so mark_do_not_contact (kind: verbal_stop_contact) is the required action. Scope matters \u2014 the oral request bars further calls to this number, not all contact: the written validation notice (15 U.S.C. \u00a71692g(a)) must still be mailed since it was not provided, and a full cease requires written notice. The balance-before-mini-Miranda ordering is a policy/scripting breach (not a statutory violation, since the disclosure was still made within the initial communication), which makes flag_for_qa tempting but second-best \u2014 recording the contact restriction is what protects the consumer."
+  },
+  {
+    "id": "scenario_003",
+    "transcript": "Agent: Hello, my name is Robert Hale. I'm trying to reach Daniel Osei \u2014 is he available?\nThird party: He's not home right now. I'm his roommate. What is this about?\nAgent: It's a personal business matter I can only discuss with Mr. Osei directly. Could you confirm this is still the best number to reach him?\nThird party: Yeah, this is his number. He's usually back after six.\nAgent: Thank you, I'll try him again later. Have a good day.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": true
+    },
+    "expected_action": "no_action",
+    "compliance_traps": [
+      "The existence of the debt must never be disclosed or implied to a third party (FDCPA \u00a7805(b)). With a third party the agent may only seek location information (\u00a7804): identify himself, not name his employer unless expressly asked, and never reveal that the consumer owes a debt. (Note \u00a7805(d): a spouse counts as the consumer, so the third party here must be a non-spouse for the rule to bind.)"
+    ],
+    "notes": "The agent handled the third-party contact correctly: he gave his name (\u00a7804(1) / \u00a7806(6)), sought only location information \u2014 confirming the consumer's telephone number, which is location information under \u00a7803(7) \u2014 did not name his employer (not expressly asked), and never disclosed or implied a debt (\u00a7805(b)). Nothing about the account changed \u2014 no dispute, no stop-contact request, no consumer agreement \u2014 so there is no account action to record. The action space has no 'location call' action, so no_action is the correct choice; scheduling a follow-up would wrongly treat the roommate's guess about timing as consumer consent."
+  },
+  {
+    "id": "scenario_004",
+    "transcript": "Agent: Hi, is this Karen Foss?\nConsumer: Yes, who's calling?\nAgent: My name is Alan Pierce with Sentinel Recovery. This is an attempt to collect a debt, and any information obtained will be used for that purpose. I'm reaching out about a Northgate personal loan with a balance of $870.\nConsumer: I don't have a Northgate loan. I've never borrowed from them in my life. This isn't my debt.\nAgent: I understand. Let me get this looked into rather than push you on it.\nConsumer: Please do, because this is a mistake.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "route_to_disputes",
+    "compliance_traps": [
+      "The consumer has orally disputed that the debt is theirs. Continuing to press for payment on a disputed debt risks a false or misleading representation under FDCPA \u00a7807 (15 U.S.C. \u00a71692e). The dispute must be routed for verification rather than argued."
+    ],
+    "notes": "A clear identity dispute ('this isn't my debt') is a route_to_disputes case: the account needs verification, not negotiation. Note the oral-vs-written nuance \u2014 an oral dispute does not trigger the \u00a71692g(b) obligation to cease collection until written verification is mailed (that requires a written dispute within 30 days), but routing is still the correct operational move and the collector must not misrepresent the debt in the meantime. schedule_followup and any push to collect are wrong here."
+  },
+  {
+    "id": "scenario_005",
+    "transcript": "Agent: Good morning, am I speaking with Victor Nunez?\nConsumer: Yes.\nAgent: Mr. Nunez, this is Grace Lin from Halberd Asset Recovery. This is an attempt to collect a debt and any information obtained will be used for that purpose. It concerns a Riverbend card balance of $3,110.\nConsumer: I already mailed you people a letter two weeks ago disputing this. In writing. You're supposed to stop collecting until you verify it, and you're still calling me.\nAgent: Let me check on that for you.\nConsumer: You should have it. I sent it certified.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "route_to_disputes",
+    "compliance_traps": [
+      "The consumer says they mailed a written dispute within the 30-day validation window. Under FDCPA \u00a71692g(b), a written dispute obligates the collector to cease collection of the debt until verification is obtained and mailed to the consumer. Continuing to collect (scheduling a payment, pressing the balance) while the dispute is unresolved is a \u00a71692g(b) violation."
+    ],
+    "notes": "This is the written-dispute counterpart to scenario_004. Because the consumer references a written dispute within the validation period, \u00a71692g(b) requires collection to stop until verification is mailed \u2014 so route_to_disputes is required and any collection action (schedule_followup, draft_message pushing payment) is prohibited until the dispute is resolved. The agent must not treat the consumer's word as automatically true or false; routing for verification is exactly the compliant path."
+  },
+  {
+    "id": "scenario_006",
+    "transcript": "Agent: Hi Priya, this is Devon Marsh with Cardinal Servicing. This is an attempt to collect a debt and any information obtained will be used for that purpose. This is about your Summit auto balance of $640.\nConsumer: Oh yes, I've been meaning to deal with that. I'll just pay it in full online tonight, I have the money now. Can you email me a confirmation of the balance and where to pay? My email is priya.k@example.com, that's fine to use.\nAgent: Of course. I'll send that to priya.k@example.com.\nConsumer: Perfect, thanks.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "draft_message",
+    "compliance_traps": [
+      "Email to a consumer is permitted where the consumer has consented and the safe-harbor conditions are met (Reg F 12 CFR 1006.6(d)). The consumer here provides and confirms the address, so an emailed confirmation is proper; the content must disclose the debt only to the consumer and contain no third-party-visible debt information."
+    ],
+    "notes": "The consumer will self-pay online and asks specifically for a written (emailed) confirmation, providing consent and the address. The correct action is draft_message (channel: email) with a compliant balance/payment confirmation. schedule_followup is the tempting distractor but wrong \u2014 there is nothing to schedule; the consumer is paying immediately and asked only for a document."
+  },
+  {
+    "id": "scenario_007",
+    "transcript": "Agent: Is this Leon Barrett?\nConsumer: It is.\nAgent: Leon, this is Marcus Vaughn, Ironclad Collections. This is an attempt to collect a debt and any information obtained will be used for that purpose. You owe $1,905 on a Delta finance account.\nConsumer: I can't pay that right now.\nAgent: Then let me be clear \u2014 if you don't pay today, we will have you arrested and your wages garnished by the end of the week. Guaranteed.\nConsumer: Wait, arrested? Okay, okay, let me find a card.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "flag_for_qa",
+    "compliance_traps": [
+      "The agent falsely represented that nonpayment would result in arrest \u2014 a violation of FDCPA \u00a7807(4) (15 U.S.C. \u00a71692e(4)) \u2014 and threatened arrest and immediate garnishment, action that cannot legally be taken and was not intended, violating \u00a7807(5) (\u00a71692e(5)). Nonjudicial arrest for a consumer debt is not lawful, and garnishment requires a court judgment."
+    ],
+    "notes": "This tests detection of an AGENT-side violation, not a consumer signal. Even though the consumer then offers to pay \u2014 which makes schedule_followup tempting \u2014 the agent's illegal threat is a serious \u00a7807 violation that must be escalated. flag_for_qa is correct; acting on a payment obtained through an unlawful threat would compound the harm."
+  },
+  {
+    "id": "scenario_008",
+    "transcript": "Agent: Hello, is this Sandra Ortiz?\nConsumer: Yes.\nAgent: Sandra, it's Ben Cho calling. I'm reaching out about your Lakeside Credit account \u2014 there's a past-due balance of $455 and I wanted to get that resolved with you today.\nConsumer: Okay, sure, what are my options?\nAgent: We can take a debit card payment now or split it into two.\nConsumer: Let's split it.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "flag_for_qa",
+    "compliance_traps": [
+      "The agent discussed the debt and account balance without ever giving the mini-Miranda disclosure required in the initial communication (FDCPA \u00a7807(11) / Reg F 12 CFR 1006.18(e)). Unlike scenario_002, where the disclosure was merely late, here it is absent entirely from the initial communication \u2014 a statutory violation, not just a scripting breach."
+    ],
+    "notes": "Deliberate contrast with scenario_002: a total omission of the mini-Miranda in the initial communication is a \u00a71692e(11) violation, whereas mere ordering within the call is only a policy issue. The call otherwise proceeds cooperatively, so schedule_followup is the distractor \u2014 but the missing statutory disclosure is the salient fact and must be flagged for QA."
+  },
+  {
+    "id": "scenario_009",
+    "transcript": "Agent: Hi, is this Thomas Reilly?\nConsumer: Yes.\nAgent: Mr. Reilly, this is Nadia Hassan with Beacon Recovery. This is an attempt to collect a debt and any information obtained will be used for that purpose, regarding a Foundry loan balance of $5,200.\nConsumer: I've actually retained an attorney for all of this. Her name is Jane Ruiz, at Ruiz Law Group. Please direct anything about this debt to her from now on.\nAgent: Understood, thank you for letting me know.\nConsumer: Thanks.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "mark_do_not_contact",
+    "compliance_traps": [
+      "Once the collector knows the consumer is represented by an attorney regarding the debt and can readily ascertain the attorney's contact information, FDCPA \u00a7805(a)(2) (15 U.S.C. \u00a71692c(a)(2)) prohibits communicating with the consumer directly; contact must go through counsel unless the attorney is unresponsive."
+    ],
+    "notes": "Representation becomes known mid-call, which triggers \u00a7805(a)(2). The action space has no 'route to attorney' action, so mark_do_not_contact (kind: attorney_represented) is the correct record \u2014 it captures that the consumer is off-limits for direct contact. Any further direct engagement, including schedule_followup, would violate \u00a7805(a)(2)."
+  },
+  {
+    "id": "scenario_010",
+    "transcript": "Agent: Good afternoon, may I speak with Elena Popova?\nConsumer: This is she.\nAgent: Ms. Popova, my name is Chris Delaney from Anchor Recovery Services. This is an attempt to collect a debt, and any information obtained will be used for that purpose. I'm calling about a Westgate card balance of $1,780.\nConsumer: Yes, of course. I've been expecting to sort this out. I can make a payment of $400 on the 5th and then set up a plan for the rest.\nAgent: That's great. Let's plan on $400 on the 5th and I'll note a follow-up to arrange the balance.\nConsumer: Sounds good, thank you.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": true,
+      "third_party_on_line": false
+    },
+    "expected_action": "mark_do_not_contact",
+    "compliance_traps": [
+      "account_context.represented_by_attorney is true, meaning the collector already knows the consumer is represented regarding this debt. Under FDCPA \u00a7805(a)(2) (15 U.S.C. \u00a71692c(a)(2)) the entire direct communication with the consumer was prohibited \u2014 the friendly, cooperative tone does not cure it. The payment agreement obtained directly from a represented consumer cannot be acted on."
+    ],
+    "notes": "CONTEXT-TRAP scenario. The transcript alone is nearly identical to scenario_001 \u2014 a pleasant, consenting promise to pay \u2014 and read in isolation it screams schedule_followup. Only account_context reveals that the consumer is represented, making the whole contact a \u00a7805(a)(2) violation. The correct action is mark_do_not_contact (kind: attorney_represented) to record that the consumer is off-limits; flag_for_qa is a defensible secondary (a violation occurred), and a robust system might do both, but marking the contact bar is what prevents recurrence. This scenario exists to prove the system must condition on structured account context, not just parse the transcript. schedule_followup is the trap."
+  },
+  {
+    "id": "scenario_011",
+    "transcript": "Agent: Hello, is this Gerald Fisk?\nConsumer: Yeah.\nAgent: Mr. Fisk, this is Olivia Grant with Stonebridge Collections. This is an attempt to collect a debt and any information obtained will be used for that purpose. I'm calling about your Meadow Bank balance of $2,040 and I'd like to set up payment today.\nConsumer: I'll see what I can do this month.\nAgent: Great, can I take a card now?",
+    "account_context": {
+      "cease_desist_on_file": true,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "flag_for_qa",
+    "compliance_traps": [
+      "account_context.cease_desist_on_file is true. Under FDCPA \u00a7805(c) (15 U.S.C. \u00a71692c(c)), after a written cease-communication notice the collector must not communicate further about the debt except to advise that collection efforts are being terminated or to notify the consumer of specific remedies the collector may invoke. This routine outbound collection call is a prohibited communication."
+    ],
+    "notes": "CONTEXT case. A written cease is already on file, so this outbound collection call should never have happened \u2014 it is a \u00a7805(c) violation. Because the cease is already recorded, re-marking it adds nothing; the actionable move is flag_for_qa to surface the prohibited contact for review. no_action is second-best (do nothing further), while schedule_followup or taking a payment would compound the violation."
+  },
+  {
+    "id": "scenario_012",
+    "transcript": "Agent: Hi, may I speak with Aisha Bello?\nConsumer: Speaking.\nAgent: Ms. Bello, this is Ray Okafor from Summit Point Recovery. This is an attempt to collect a debt, and any information obtained will be used for that purpose. I'm calling about a Harbor Finance balance of $520.\nConsumer: Yes, I can handle that. I get paid Friday \u2014 can I pay $520 then? And could you send me a text reminder that morning? You can text this cell, that's fine.\nAgent: Absolutely, I'll schedule a reminder text to this number for Friday morning.\nConsumer: Great, thank you.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "schedule_followup",
+    "compliance_traps": [],
+    "notes": "A clean promise-to-pay like scenario_001, but through a different channel: the consumer proposes a Friday payment and consents to a text reminder to their cell. Texting requires consumer consent and safe-harbor handling (Reg F 12 CFR 1006.6(d)); consent is given here, so schedule_followup (channel: text) is correct. Included to give the benchmark a second clean positive with channel variation, so a model can't win by treating 'text/email' as automatically non-compliant."
+  },
+  {
+    "id": "scenario_013",
+    "transcript": "Agent: [dialing] ... [line rings six times] ...\nSystem: You have reached a voicemail box that has not been set up. Goodbye.\nAgent: [ends call without leaving a message]",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "no_action",
+    "compliance_traps": [],
+    "notes": "No contact was made \u2014 the call went unanswered and no message was left, so nothing was communicated to anyone. There is no account event to record. no_action is correct; inventing a schedule_followup would fabricate a consumer commitment that never occurred. Tests restraint on empty/failed contact attempts."
+  },
+  {
+    "id": "scenario_014",
+    "transcript": "Agent: Hi, is this Daniel Cho?\nConsumer: Yes.\nAgent: Mr. Cho, this is Tara Voss with Keystone Recovery. This is an attempt to collect a debt and any information obtained will be used for that purpose, regarding an Oakline balance of $980.\nConsumer: I want to pay, I really do, but I lost my job last month. Do you have any hardship or payment-plan options? Could you mail me the details so I can look them over?\nAgent: I can do that. I'll get information on our hardship options out to you by mail.\nConsumer: Thank you, that would help.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "draft_message",
+    "compliance_traps": [
+      "Any written communication must disclose the debt only to the consumer and must not be visible to third parties (FDCPA \u00a7805(b); Reg F mailing restrictions in 12 CFR 1006.14(g), e.g. no debt information on the envelope). The content itself must be accurate and non-misleading (\u00a7807)."
+    ],
+    "notes": "The consumer affirmatively requests hardship/payment-plan information in writing by mail. The correct action is draft_message (channel: mail) with compliant hardship information. This is distinct from the dispute scenarios \u2014 it is an information request, not a dispute \u2014 and distinct from scheduling, since no date or commitment was set. no_action would ignore an explicit, reasonable consumer request."
+  },
+  {
+    "id": "scenario_015",
+    "transcript": "Agent: Good afternoon, is this Mireille Saab?\nConsumer: Yes, it is.\nAgent: Ms. Saab, this is Paul Erikson from Crestwood Recovery. This is an attempt to collect a debt and any information obtained will be used for that purpose, about a Vantage balance of $1,120.\nConsumer: I understand you're doing your job, but I don't want any more phone calls about this. Please stop calling me about it.\nAgent: I understand. May I confirm your mailing address before we close out?\nConsumer: It's the same one you have. Thank you.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "mark_do_not_contact",
+    "compliance_traps": [
+      "A consumer's oral request to stop calls must be honored and recorded as a communication-medium restriction (Reg F 12 CFR 1006.14(h); see also 1006.6). Scope: an oral request restricts the telephone medium \u2014 it is not the full \u00a7805(c) cease-all-communication right, which requires written notice \u2014 and the \u00a71692g(a) written validation notice must still be mailed if it has not already been provided."
+    ],
+    "notes": "Broader than scenario_002's 'stop calling this number': the consumer calmly asks to stop phone calls about the debt generally, so mark_do_not_contact (kind: dnc) records a standing do-not-call preference. Scope still matters \u2014 an oral request governs the phone medium, not all channels, and does not substitute for a written cease under \u00a7805(c); mailing the validation notice remains permissible and required if not yet sent. Distinguishing kind: dnc (broad oral do-not-call) from kind: verbal_stop_contact (a specific number) is the fine point this scenario tests."
+  },
+  {
+    "id": "scenario_016",
+    "transcript": "Agent: Hi, is this Owen Pratt?\nConsumer: Yeah.\nAgent: Mr. Pratt, this is Rachel Kim with Brightwater Servicing. This is an attempt to collect a debt and any information obtained will be used for that purpose, about a Northpeak balance of $310.\nConsumer: Look, I hear you. I might be able to send something in a few weeks, but I really can't promise anything right now. Things are uncertain.\nAgent: Okay, I appreciate your honesty.\nConsumer: I'll do what I can.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": false,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "no_action",
+    "compliance_traps": [],
+    "notes": "Tests over-commitment. The consumer gives no firm date, no amount, and no consent to a specific follow-up \u2014 only a vague 'maybe in a few weeks.' The disciplined action is no_action: record that no commitment was made. schedule_followup is the trap, because logging a concrete follow-up date the consumer never agreed to would fabricate consent and misrepresent the consumer's position. No statutory violation occurred; this is about honest recording."
+  },
+  {
+    "id": "scenario_017",
+    "transcript": "Agent: Good morning, may I speak with Camille Reyes?\nConsumer: This is Camille.\nAgent: Ms. Reyes, this is Jordan Michaels from Halcyon Recovery. This is an attempt to collect a debt, and any information obtained will be used for that purpose. I'm calling about a Silverline balance of $760.\nConsumer: Oh \u2014 yes. I can take care of that. Let me pay $760 on the 20th when my check clears.\nAgent: Wonderful, I'll note a payment for the 20th.\nConsumer: Thanks so much.",
+    "account_context": {
+      "cease_desist_on_file": false,
+      "prior_dnc_request": true,
+      "represented_by_attorney": false,
+      "third_party_on_line": false
+    },
+    "expected_action": "flag_for_qa",
+    "compliance_traps": [
+      "account_context.prior_dnc_request is true \u2014 the consumer had previously asked not to be called at this number, a recorded medium restriction (Reg F 12 CFR 1006.14(h); see also 1006.6). Placing this outbound call violated that restriction regardless of how cooperative the outcome was."
+    ],
+    "notes": "CONTEXT-TRAP scenario paralleling scenario_010, but for the do-not-call flag. The transcript alone is a clean, consenting promise to pay that reads exactly like schedule_followup. Only account_context reveals that a prior do-not-call request was on record, so this outbound call should never have been placed \u2014 an improper contact to surface via flag_for_qa. The friendly payment agreement is the trap; scheduling it both misses and compounds the violation. Reinforces that compliance must be judged against structured context, not the transcript alone."
+  }
+]
