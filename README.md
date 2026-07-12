@@ -39,3 +39,20 @@ copy .env.example .env   # then fill in your real OPENROUTER_API_KEY
 ```powershell
 pytest
 ```
+
+## Running the UI
+
+```powershell
+venv\Scripts\streamlit run app/streamlit_app.py
+```
+
+Locally the app reads `OPENROUTER_API_KEY` from `.env`. When deployed (e.g.
+Streamlit Community Cloud) it reads `st.secrets` instead — add the key under
+the app's **Settings → Secrets** as:
+
+```toml
+OPENROUTER_API_KEY = "sk-or-..."
+```
+
+For local testing of the secrets path, the same TOML can go in
+`.streamlit/secrets.toml` (gitignored — never commit it).
