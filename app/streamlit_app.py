@@ -122,6 +122,10 @@ st.markdown(
     "results are the failures.*"
 )
 st.caption("The UI is a thin demo layer; the substance is the agent, the guardrail, and the eval.")
+st.markdown(
+    "Code & write-up: [collections-compliance-agent]"
+    "(https://github.com/aydee-akash/collections-compliance-agent)"
+)
 
 st.selectbox(
     "Load a benchmark scenario as an example",
