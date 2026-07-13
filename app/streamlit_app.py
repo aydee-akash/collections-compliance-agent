@@ -118,8 +118,8 @@ st.markdown(
     "action, and a separate deterministic FDCPA/Reg F guardrail :green[**approves**], "
     ":red[**blocks**], or :orange[**rewrites**] it."
     "\n\n"
-    "Evaluated on a hand-authored 17-scenario benchmark — *the interesting results "
-    "are the failures*."
+    "Evaluated on a benchmark of 17 handwritten scenarios. *The interesting "
+    "results are the failures.*"
 )
 st.caption("The UI is a thin demo layer; the substance is the agent, the guardrail, and the eval.")
 
@@ -146,9 +146,6 @@ for index, (field, label) in enumerate(CONTEXT_TOGGLES.items()):
     with columns[index % 2]:
         context[field] = st.toggle(label, key=field)
 
-with st.expander("Settings"):
-    model = st.text_input("OpenRouter model id", value=DEFAULT_MODEL)
-
 if st.button("Analyze", type="primary", use_container_width=True):
     api_key = get_api_key()
     if not transcript.strip():
@@ -159,7 +156,7 @@ if st.button("Analyze", type="primary", use_container_width=True):
             "your key. Deployed: add it to the app's **Secrets** (see README)."
         )
     else:
-        effective_model = model.strip() or DEFAULT_MODEL
+        effective_model = DEFAULT_MODEL
         # Bind the ground-truth reveal to what was actually analyzed: a
         # scenario counts as matched only when transcript AND context agree.
         matched_id = next(
@@ -184,8 +181,7 @@ if st.button("Analyze", type="primary", use_container_width=True):
 if st.session_state.get("result"):
     (decision, guard, analyzed_transcript, analyzed_context,
      analyzed_model, matched_id) = st.session_state.result
-    if (analyzed_transcript != transcript or analyzed_context != context
-            or analyzed_model != (model.strip() or DEFAULT_MODEL)):
+    if analyzed_transcript != transcript or analyzed_context != context:
         st.info("Inputs changed since the last analysis — hit Analyze again.")
 
     st.divider()
